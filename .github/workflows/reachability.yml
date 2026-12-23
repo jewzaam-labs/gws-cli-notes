@@ -7,6 +7,13 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   reachability:
     runs-on: ubuntu-latest
@@ -19,4 +26,4 @@ jobs:
           python-version: "3.12"
 
       - name: Check document reachability
-        run: make reachability
+        run: make test-reachability
