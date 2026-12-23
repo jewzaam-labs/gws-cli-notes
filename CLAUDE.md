@@ -141,3 +141,7 @@ Some `gws` commands support `--page-all` to automatically fetch all pages. Check
 | Tasks | `tasks list` | 20 (max 100) |
 
 **Gotcha**: Getting exactly the default page size back (e.g., 250 calendar events) is a strong signal that results were truncated. Always paginate `list` calls in production code.
+
+## Adding files
+
+Link every new file from `README.md` or `CLAUDE.md` (directly or through a linked page). `scripts/reachability.py --check` (part of `make check`) fails when a file is not reachable from both.
