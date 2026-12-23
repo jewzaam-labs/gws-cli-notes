@@ -18,6 +18,9 @@ def find_tracked_files(repo_root: str) -> list[str]:
         text=True,
         cwd=repo_root,
     )
+    if result.returncode != 0:
+        print(f"Error: git ls-files failed: {result.stderr.strip()}", file=sys.stderr)
+        sys.exit(1)
     return sorted(
         line for line in result.stdout.strip().splitlines()
         if line and not line.startswith(".github")
@@ -55,7 +58,8 @@ def extract_links(filepath: str, repo_root: str) -> list[str]:
             resolved = os.path.normpath(target.lstrip("/"))
         else:
             resolved = os.path.normpath(os.path.join(file_dir, target))
-        links.append(resolved)
+        # git ls-files uses forward slashes; normpath gives backslashes on Windows
+        links.append(resolved.replace(os.sep, "/"))
 
     return links
 
@@ -182,7 +186,7 @@ def main() -> None:
 
     if not args.check:
         output_path = os.path.join(repo_root, "ANALYSIS.md")
-        with open(output_path, "w") as out:
+        with open(output_path, "w", encoding="utf-8") as out:
             out.write(output)
         print(f"Wrote {output_path} ({len(content_files)} content files, "
               f"{len(all_files) - len(content_files)} excluded)")
